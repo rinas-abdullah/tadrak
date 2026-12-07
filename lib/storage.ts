@@ -6,7 +6,7 @@ import { prisma } from './db';
 
 const DIR = path.join(process.cwd(), 'uploads');
 const useBlob = () => !!process.env.BLOB_READ_WRITE_TOKEN;
-const useDb = () => !useBlob() && (!!process.env.VERCEL || process.env.FILE_STORAGE === 'db');
+const useDb = () => !useBlob() && (!!process.env.VERCEL || !!process.env.NETLIFY || process.env.FILE_STORAGE === 'db');
 
 export async function putFile(key: string, data: Buffer, contentType: string): Promise<string> {
   if (useBlob()) {
@@ -49,7 +49,7 @@ export async function deleteFile(storageKey: string) {
 }
 
 // إن لم يُضبط FILE_URL_SECRET يُشتق سر من رابط القاعدة (غير معروف علناً) حتى يعمل النشر دون إعداد إضافي
-const secret = () => process.env.FILE_URL_SECRET || createHash('sha256').update('tadrak-file-url:' + (process.env.DATABASE_URL ?? 'dev')).digest('hex');
+const secret = () => process.env.FILE_URL_SECRET || createHash('sha256').update('tadrak-file-url:' + (process.env.DATABASE_URL ?? process.env.NETLIFY_DATABASE_URL ?? 'dev')).digest('hex');
 const sign = (id: string, exp: number) => createHmac('sha256', secret()).update(`${id}.${exp}`).digest('base64url');
 
 /** رابط موقّع صالح لمدة محدودة (افتراضياً 10 دقائق) */

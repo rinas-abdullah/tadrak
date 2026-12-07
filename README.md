@@ -28,6 +28,13 @@ npm run dev                 # http://localhost:3000
 | `BLOB_READ_WRITE_TOKEN` | Vercel Blob في الإنتاج؛ بدونه: مجلد `./uploads` |
 | `WHATSAPP_ENABLED` / `WHATSAPP_APP_SECRET` / `WHATSAPP_VERIFY_TOKEN` | هيكل webhook واتساب (معطّل افتراضياً) |
 
+### النشر على Netlify (تلقائي من GitHub)
+1. ادخل app.netlify.com بحساب GitHub، ثم **Add new site → Import an existing project → GitHub** واختر المستودع. لا تغيّر إعدادات البناء: `netlify.toml` يضبطها.
+2. أضف قاعدة البيانات: من صفحة الموقع **Extensions → Neon** (Netlify DB) وأنشئ قاعدة. تُضاف `NETLIFY_DATABASE_URL` تلقائياً. ثم **Deploys → Trigger deploy**.
+3. اربط القاعدة بحساب Neon مجاني (Claim) حتى لا تُحذف بعد مدة التجربة.
+
+كل `git push` بعدها يُنشر تلقائياً. اختيارياً: أضف `ANTHROPIC_API_KEY` و`FILE_URL_SECRET` من **Site configuration → Environment variables**.
+
 ### النشر على Render (بديل مجاني، تلقائي من GitHub)
 1. ادخل render.com بحساب GitHub.
 2. **New → Blueprint** واختر المستودع. `render.yaml` ينشئ قاعدة Postgres وخدمة الموقع تلقائياً.
@@ -41,7 +48,7 @@ npm run dev                 # http://localhost:3000
 
 هذا كل شيء. `scripts/vercel-build.mjs` يحوّل المخطط إلى Postgres، ويهيئ الجداول، ثم يبني. الملفات تُحفظ داخل قاعدة البيانات تلقائياً. اختيارياً: أضف **Blob** من Storage فتنتقل الملفات إليه، وأضف `ANTHROPIC_API_KEY` لتفعيل طبقة الذكاء الاصطناعي، و`FILE_URL_SECRET` لسر روابط الملفات (إن لم يُضبط يُشتق من رابط القاعدة).
 
-> **حالة النشر:** المخطط تحقّق منه Prisma لـ Postgres، والتخزين داخل القاعدة مُختبر. لم يُنشر فعلياً من بيئة البناء، لأنها لا تملك حساب Vercel، ولم يُشغَّل على Postgres حقيقي.
+> **حالة النشر:** المخطط تحقّق منه Prisma لـ Postgres، والتخزين داخل القاعدة مُختبر. لم يُنشر فعلياً من بيئة البناء، لأنها لا تملك حساب Netlify أو Vercel، ولم يُشغَّل على Postgres حقيقي.
 
 ## الهوية البصرية
 الشعار الأصلي في `public/logo-original.jpg`. الأمر `npm run logo` يولّد منه:

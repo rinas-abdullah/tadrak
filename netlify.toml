@@ -1,0 +1,9 @@
+# Netlify: يربط المستودع وينشر تلقائياً مع كل push
+[build]
+  command = "node scripts/vercel-build.mjs"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  FILE_STORAGE = "db"
+  WHATSAPP_ENABLED = "false"

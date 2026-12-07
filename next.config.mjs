@@ -1,5 +1,6 @@
-import type { NextConfig } from 'next';
-const nextConfig: NextConfig = {
+
+/** @type {import('next').NextConfig} */
+const nextConfig = {
   serverExternalPackages: ['@prisma/client'],
   experimental: { serverActions: { bodySizeLimit: '11mb' } },
   async headers() {

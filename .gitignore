@@ -4,7 +4,10 @@ node_modules
 .env.local
 prisma/*.db*
 uploads
-test-results
 *.tsbuildinfo
 next-env.d.ts
 prisma/postgres
+test-results/*
+!test-results/*.png
+!test-results/e2e-result.txt
+!test-results/vitest.txt

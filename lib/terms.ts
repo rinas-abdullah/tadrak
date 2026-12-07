@@ -39,3 +39,9 @@ export function formatTerm(key: keyof Terms, v: unknown): string {
   if (key === 'template') return v === 'bath' ? 'ترميم حمام أو مطبخ' : 'صيانة عامة';
   return v === '' || v == null ? 'غير محدد' : String(v);
 }
+
+/** عدد البنود الاثني عشر المحددة فعلاً في إصدار معتمد من الطرفين */
+export function filledClauseCount(t: Terms): number {
+  const f = (s: string) => s.trim() !== '';
+  return [t.price > 0, t.materialsBy !== '', f(t.providerName) && f(t.clientName), f(t.scope), t.days > 0, f(t.spec), f(t.payments), f(t.warranty), f(t.acceptance), f(t.delay), f(t.changes), f(t.dispute)].filter(Boolean).length;
+}

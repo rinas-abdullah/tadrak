@@ -1,9 +1,9 @@
-// أمر البناء على Vercel: يحوّل المخطط إلى Postgres، ويهيئ الجداول، ثم يبني Next.js
+// أمر البناء للإنتاج (Vercel أو Render): يحوّل المخطط إلى Postgres، ويهيئ الجداول، ثم يبني Next.js
 import { execSync } from 'node:child_process';
 const run = (cmd, env = {}) => execSync(cmd, { stdio: 'inherit', env: { ...process.env, ...env } });
 const url = process.env.DATABASE_URL || process.env.POSTGRES_PRISMA_URL || process.env.POSTGRES_URL;
 if (!url || !/^postgres(ql)?:\/\//.test(url)) {
-  console.error('\n✗ DATABASE_URL (Postgres) غير مضبوط. من لوحة Vercel: Storage ← Create Database ← Neon (Postgres) ← Connect، ثم أعد النشر.\n');
+  console.error('\n✗ DATABASE_URL (Postgres) غير مضبوط. على Vercel: Storage ← Neon ← Connect. على Render: يُضبط تلقائياً من render.yaml.\n');
   process.exit(1);
 }
 // رابط مباشر (غير مُجمَّع) لتهيئة الجداول إن توفر

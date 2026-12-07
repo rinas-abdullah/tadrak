@@ -28,6 +28,13 @@ npm run dev                 # http://localhost:3000
 | `BLOB_READ_WRITE_TOKEN` | Vercel Blob في الإنتاج؛ بدونه: مجلد `./uploads` |
 | `WHATSAPP_ENABLED` / `WHATSAPP_APP_SECRET` / `WHATSAPP_VERIFY_TOKEN` | هيكل webhook واتساب (معطّل افتراضياً) |
 
+### النشر على Render (بديل مجاني، تلقائي من GitHub)
+1. ادخل render.com بحساب GitHub.
+2. **New → Blueprint** واختر المستودع. `render.yaml` ينشئ قاعدة Postgres وخدمة الموقع تلقائياً.
+3. **Apply**. بعد البناء يظهر الرابط (`https://tadrak-xxxx.onrender.com`)، وكل تعديل يُرفع على GitHub يُنشر تلقائياً.
+
+ملاحظات الخطة المجانية: الخدمة تنام بعد 15 دقيقة بلا زيارات، وأول فتح بعدها يأخذ قرابة دقيقة. قاعدة Postgres المجانية تنتهي بعد 30 يوماً ما لم تُرقَّ.
+
 ### النشر على Vercel (خطوتان)
 1. **Add New → Project** في Vercel، واختر مستودع GitHub الذي فيه هذا الكود. لا تغيّر إعدادات البناء: الأمر `vercel-build` يُستخدم تلقائياً.
 2. قبل النشر أو بعده: **Storage → Create Database → Neon (Postgres) → Connect** للمشروع، ثم **Redeploy**.

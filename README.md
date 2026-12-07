@@ -16,7 +16,7 @@ npm run dev                 # http://localhost:3000
 ```
 - `npm test`: اختبارات vitest (قاعدة اختبار مؤقتة `prisma/test.db`).
 - `npm run e2e`: يبني المشروع أولاً (`npm run build`)، ثم يشغّل اختبار Playwright للسيناريو الكامل بطرفين على 390×844، وفحص 360px.
-- `npm run brand`: يعيد استخراج الألوان من `public/logo.svg` أو `public/logo.png`.
+- `npm run logo`: يولّد نسخ الشعار ويعيد استخراج الألوان من `public/logo-original.jpg`.
 
 ### متغيرات البيئة
 | المتغير | الغرض |

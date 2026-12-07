@@ -5,7 +5,7 @@ import path from 'node:path';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const svgPath = path.join(root, 'public/logo.svg');
-const pngPath = path.join(root, 'public/logo.png');
+const pngPath = ['public/logo-original.png', 'public/logo-original.jpg', 'public/logo.png'].map((f) => path.join(root, f)).find((f) => fs.existsSync(f)) ?? path.join(root, 'public/logo.png');
 
 const hex = (r, g, b) => '#' + [r, g, b].map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('').toUpperCase();
 const parseHex = (h) => { h = h.replace('#', ''); if (h.length === 3) h = h.split('').map((c) => c + c).join(''); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); };
@@ -17,7 +17,7 @@ const hueDist = (a, b) => { const d = Math.abs(a - b) % 360; return Math.min(d, 
 async function getColors() {
   if (fs.existsSync(pngPath)) {
     const sharp = (await import('sharp')).default;
-    const { data, info } = await sharp(pngPath).resize(96, 96, { fit: 'inside' }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const { data, info } = await sharp(pngPath).resize(160, 160, { fit: 'inside' }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
     const buckets = new Map();
     for (let i = 0; i < data.length; i += 4) {
       if (data[i + 3] < 200) continue; // شفاف
@@ -26,7 +26,7 @@ async function getColors() {
       b.n++; b.r += data[i]; b.g += data[i + 1]; b.b += data[i + 2];
       buckets.set(key, b);
     }
-    return { source: 'public/logo.png (تكميم بكسلات بـ sharp)', colors: [...buckets.values()].map((b) => ({ hex: hex(b.r / b.n, b.g / b.n, b.b / b.n), weight: b.n })) };
+    return { source: `${path.relative(root, pngPath)} (تكميم بكسلات بـ sharp)`, colors: [...buckets.values()].map((b) => ({ hex: hex(b.r / b.n, b.g / b.n, b.b / b.n), weight: b.n })) };
   }
   if (fs.existsSync(svgPath)) {
     const svg = fs.readFileSync(svgPath, 'utf8');
@@ -43,33 +43,47 @@ async function getColors() {
 }
 
 const { source, colors } = await getColors();
-// استبعاد الأبيض/الأسود/الرمادي شبه الخالص
-const chroma = colors.filter((c) => { const [, s, l] = rgbToHsl(...parseHex(c.hex)); return s > 0.15 && l > 0.08 && l < 0.92; }).sort((a, b) => b.weight - a.weight);
-if (!chroma.length) throw new Error('الشعار لا يحتوي ألواناً مشبعة كافية');
-const primary = chroma[0].hex;
+// لون الورق: أكثر لون فاتح غير مشبع في الشعار (خلفيته)
+const paperC = [...colors].sort((a, b) => b.weight - a.weight).find((c) => rgbToHsl(...parseHex(c.hex))[2] > 0.88);
+const paper = paperC ? paperC.hex : '#F7F3EE';
+// الألوان المشبعة (نجمع الدرجات المتقاربة في الصبغة)
+const chromaRaw = colors.filter((c) => { const [, s, l] = rgbToHsl(...parseHex(c.hex)); return s > 0.28 && l > 0.1 && l < 0.72; });
+const groups = [];
+for (const c of chromaRaw.sort((a, b) => b.weight - a.weight)) {
+  const h = rgbToHsl(...parseHex(c.hex))[0];
+  const g = groups.find((x) => hueDist(x.h, h) < 25);
+  if (g) g.weight += c.weight; else groups.push({ h, hex: c.hex, weight: c.weight });
+}
+groups.sort((a, b) => b.weight - a.weight);
+if (!groups.length) throw new Error('الشعار لا يحتوي ألواناً مشبعة كافية');
+const primary = groups[0].hex;
+const secondary = groups[1]?.hex ?? withL(primary, 0.62);
+const third = groups[2]?.hex;
+// accent: لون حاد للأزرار الرئيسة. من الشعار: لون ثالث إن وُجد، وإلا الذهبي (الثانوي) بإضاءة أعلى
+const accent = third ?? withL(secondary, 0.64, 1.15);
+const accentFrom = third ? 'لون ثالث في الشعار' : 'من الشعار: اللون الثانوي (الذهبي) بإضاءة 64% للأزرار';
 const pH = rgbToHsl(...parseHex(primary))[0];
-const secondaryC = chroma.find((c) => hueDist(rgbToHsl(...parseHex(c.hex))[0], pH) > 25);
-const secondary = secondaryC ? secondaryC.hex : withL(primary, 0.62);
-const accentC = chroma.find((c) => c.hex !== primary && c.hex !== secondary && rgbToHsl(...parseHex(c.hex))[1] > 0.4);
-const accent = accentC ? accentC.hex : withL(primary, 0.5, 1.1);
-const accentFrom = accentC ? 'لون ثالث مشبع في الشعار' : 'مشتق: درجة أفتح وأكثر تشبعاً من الأساسي';
+const fromHue = (l, s) => hex(...hslToRgb(pH, s, l));
+const mix = (a, b, t) => { const A = parseHex(a), B = parseHex(b); return hex(...A.map((v, i) => v + (B[i] - v) * t)); };
 
 const palette = {
-  'brand-primary': [primary, 'اللون المهيمن في الشعار'],
-  'brand-secondary': [secondary, secondaryC ? 'اللون الثاني في الشعار' : 'مشتق: درجة أفتح من الأساسي'],
+  'brand-primary': [primary, 'اللون المهيمن في الشعار (الأخضر)'],
+  'brand-secondary': [secondary, groups[1] ? 'اللون الثاني في الشعار (الذهبي)' : 'مشتق من الأساسي'],
   'brand-accent': [accent, accentFrom],
-  'bg-deep': [withL(primary, 0.06), 'مشتق: الأساسي بإضاءة 6%'],
-  'bg': [withL(primary, 0.1), 'مشتق: الأساسي بإضاءة 10%'],
-  'surface': [withL(primary, 0.16, 0.8), 'مشتق: الأساسي بإضاءة 16%'],
-  'surface-2': [withL(primary, 0.22, 0.7), 'مشتق: الأساسي بإضاءة 22%'],
-  'line': [withL(primary, 0.32, 0.5), 'مشتق: الأساسي بإضاءة 32%'],
-  'text': [withL(primary, 0.95, 0.3), 'مشتق: الأساسي بإضاءة 95%'],
-  'muted': [withL(primary, 0.68, 0.25), 'مشتق: الأساسي بإضاءة 68%'],
-  'on-accent': [withL(primary, 0.08), 'مشتق: الأساسي بإضاءة 8%'],
-  // ألوان الحالات (ثابتة، مضبوطة على إضاءة اللوحة)
-  'state-warn': ['#E0A84A', 'حالة: كهرماني (ثابت)'],
-  'state-error': ['#D9776E', 'حالة: أحمر هادئ (ثابت)'],
-  'state-neutral': [withL(primary, 0.6, 0.12), 'حالة: رمادي محايد بصبغة الأساسي'],
+  'brand-paper': [paper, 'لون خلفية الشعار (الكريمي)'],
+  'bg-deep': [withL(primary, 0.045), 'مشتق: الأساسي بإضاءة 4.5%'],
+  'bg': [withL(primary, 0.075), 'مشتق: الأساسي بإضاءة 7.5%'],
+  'surface': [withL(primary, 0.12, 0.85), 'مشتق: الأساسي بإضاءة 12%'],
+  'surface-2': [withL(primary, 0.17, 0.75), 'مشتق: الأساسي بإضاءة 17%'],
+  'line': [withL(primary, 0.3, 0.45), 'مشتق: الأساسي بإضاءة 30%'],
+  'text': [paper, 'لون خلفية الشعار (الكريمي) للنصوص'],
+  'muted': [mix(paper, primary, 0.38), 'مشتق: الكريمي ممزوجاً بالأساسي 38%'],
+  'on-accent': [withL(primary, 0.06), 'مشتق: الأساسي بإضاءة 6%'],
+  // ألوان الحالات (ثابتة، مضبوطة لتنسجم مع اللوحة)
+  'state-ok': [fromHue(0.56, 0.5), 'حالة: أخضر إيجابي بصبغة الأساسي'],
+  'state-warn': ['#E8894A', 'حالة: كهرماني مائل للبرتقالي (يتميز عن الذهبي)'],
+  'state-error': ['#E07A6E', 'حالة: أحمر هادئ'],
+  'state-neutral': [fromHue(0.62, 0.1), 'حالة: رمادي محايد بصبغة الأساسي'],
 };
 
 const rgbVar = (h) => parseHex(h).join(' ');

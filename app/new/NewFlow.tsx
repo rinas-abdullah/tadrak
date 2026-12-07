@@ -80,6 +80,7 @@ export default function NewFlow() {
 
   return (
     <div className="space-y-4">
+      <Stepper step={step} />
       <div className="flex items-center justify-between gap-2">
         <h1 className="text-xl font-extrabold">{{ input: 'المحادثة', result: 'نتيجة التحليل', terms: 'بنود الإصدار v1', done: 'أُنشئ الاتفاق' }[step]}</h1>
         {isExample && <ExampleBadge />}
@@ -155,7 +156,7 @@ export default function NewFlow() {
               <legend className="label">أنا</legend>
               <div className="grid grid-cols-2 gap-2">
                 {(['client', 'provider'] as const).map((r) => (
-                  <button key={r} type="button" onClick={() => setRole(r)} className={`btn-sm btn ${role === r ? 'bg-accent text-on-accent' : 'border border-line/60'}`}>{r === 'client' ? 'العميل' : 'مقدّم الخدمة'}</button>
+                  <button key={r} type="button" aria-pressed={role === r} onClick={() => setRole(r)} className={`btn-sm btn ${role === r ? 'bg-accent text-on-accent' : 'border border-line/60'}`}>{r === 'client' ? 'العميل' : 'مقدّم الخدمة'}</button>
                 ))}
               </div>
             </fieldset>
@@ -171,5 +172,20 @@ export default function NewFlow() {
         </Card>
       )}
     </div>
+  );
+}
+
+const STEP_LIST: [Step, string][] = [['input', 'المحادثة'], ['result', 'التحليل'], ['terms', 'البنود'], ['done', 'الدعوة']];
+function Stepper({ step }: { step: Step }) {
+  const cur = STEP_LIST.findIndex(([k]) => k === step);
+  return (
+    <ol className="flex items-center gap-1.5" aria-label="مراحل الإنشاء">
+      {STEP_LIST.map(([k, label], i) => (
+        <li key={k} className="flex flex-1 flex-col gap-1.5" aria-current={i === cur ? 'step' : undefined}>
+          <span className={`h-1 rounded-full transition-colors ${i <= cur ? 'bg-accent' : 'bg-line/50'}`} />
+          <span className={`text-[11px] ${i === cur ? 'font-semibold text-accent' : 'text-muted'}`}>{label}</span>
+        </li>
+      ))}
+    </ol>
   );
 }

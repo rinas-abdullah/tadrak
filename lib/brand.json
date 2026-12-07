@@ -1,19 +1,21 @@
 {
-  "source": "public/logo.svg (قيم fill/stroke)",
+  "source": "public/logo-original.jpg (تكميم بكسلات بـ sharp)",
   "palette": {
-    "brand-primary": "#0F4C5C",
-    "brand-secondary": "#C8A24A",
-    "brand-accent": "#1BBAE4",
-    "bg-deep": "#04161A",
-    "bg": "#07242C",
-    "surface": "#113740",
-    "surface-2": "#1C4954",
-    "line": "#34636F",
-    "text": "#EFF4F5",
-    "muted": "#9FB6BC",
-    "on-accent": "#061D23",
-    "state-warn": "#E0A84A",
-    "state-error": "#D9776E",
-    "state-neutral": "#909EA2"
+    "brand-primary": "#0A4337",
+    "brand-secondary": "#B38956",
+    "brand-accent": "#CBA77B",
+    "brand-paper": "#FAF6F2",
+    "bg-deep": "#031410",
+    "bg": "#05211B",
+    "surface": "#0B322A",
+    "surface-2": "#134339",
+    "line": "#33665B",
+    "text": "#FAF6F2",
+    "muted": "#9FB2AB",
+    "on-accent": "#041B16",
+    "state-ok": "#57C7AF",
+    "state-warn": "#E8894A",
+    "state-error": "#E07A6E",
+    "state-neutral": "#94A8A4"
   }
 }

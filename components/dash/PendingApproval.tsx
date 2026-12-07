@@ -28,7 +28,7 @@ export function PendingApproval({ view }: { view: AgreementView }) {
       <ul className="space-y-1 text-sm">
         {view.parties.map((p) => {
           const a = v.approvals.find((x) => x.partyId === p.id && x.valid);
-          return <li key={p.id} className="flex justify-between"><span>{p.name} ({p.role === 'client' ? 'العميل' : 'مقدّم الخدمة'})</span><span className={a ? 'text-accent' : 'text-muted'}>{a ? `وافق · ${fmtDate(a.approvedAt)}` : 'لم يوافق بعد'}</span></li>;
+          return <li key={p.id} className="flex justify-between"><span>{p.name} ({p.role === 'client' ? 'العميل' : 'مقدّم الخدمة'})</span><span className={a ? 'text-ok' : 'text-muted'}>{a ? `وافق · ${fmtDate(a.approvedAt)}` : 'لم يوافق بعد'}</span></li>;
         })}
       </ul>
       <p className="mono" dir="ltr">termsHash {v.termsHash}</p>
@@ -40,7 +40,7 @@ export function PendingApproval({ view }: { view: AgreementView }) {
           <button className="btn-ghost" onClick={() => setObjecting(!objecting)}>لدي اعتراض</button>
         </div>
       )}
-      {mine && <p className="text-sm text-accent">سجّلت موافقتك. بانتظار الطرف الآخر.</p>}
+      {mine && <p className="text-sm text-ok">سجّلت موافقتك. بانتظار الطرف الآخر.</p>}
       {objecting && (
         <form className="space-y-2" onSubmit={async (e) => { e.preventDefault(); if (await call(`/api/agreements/${view.id}/object`, { method: 'POST', json: { versionNumber: v.number, clauseKey, note } })) { setNote(''); setObjecting(false); } }}>
           <select className="field" value={clauseKey} onChange={(e) => setClauseKey(e.target.value)} aria-label="البند">

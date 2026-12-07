@@ -15,8 +15,8 @@ export default async function Invite({ params }: { params: Promise<{ token: stri
     <div className="space-y-4">
       <section className="glass appear p-5 text-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo.svg" alt="شعار تَدراك" width={56} height={56} className="mx-auto mb-3 h-14 w-14" />
-        <p className="text-sm text-muted">دعوة إلى {party.role === 'client' ? 'العميل' : 'مقدّم الخدمة'}: {party.name}</p>
+        <img src="/logo-on-dark.png" alt="شعار تَدراك" width={532} height={278} className="mx-auto mb-4 h-auto w-40" />
+        <p className="eyebrow">دعوة إلى {party.role === 'client' ? 'العميل' : 'مقدّم الخدمة'}: {party.name}</p>
         <h1 className="mt-1 text-xl font-extrabold">{party.agreement.title}</h1>
         {party.agreement.isExample && <div className="mt-2"><ExampleBadge /></div>}
       </section>

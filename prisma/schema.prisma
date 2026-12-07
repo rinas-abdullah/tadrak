@@ -204,3 +204,10 @@ model RateLimit {
   count   Int
   resetAt DateTime
 }
+
+// تخزين الملفات داخل القاعدة عند عدم توفر Vercel Blob (مناسب للنموذج الأولي)
+model FileBlob {
+  key       String   @id
+  data      Bytes
+  createdAt DateTime @default(now())
+}

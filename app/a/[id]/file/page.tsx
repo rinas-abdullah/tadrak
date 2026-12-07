@@ -25,7 +25,9 @@ export default async function ProofFile({ params }: { params: Promise<{ id: stri
       <div className="no-print flex gap-2"><Link href={`/a/${id}`} className="btn-ghost btn-sm">رجوع</Link><PrintButton /></div>
       <header className="flex items-center gap-3 border-b border-line/40 pb-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo.svg" alt="شعار تَدراك" width={44} height={44} />
+        <img src="/logo-on-dark.png" alt="شعار تَدراك" width={532} height={278} className="h-14 w-auto print:hidden" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo.png" alt="" width={532} height={278} className="hidden h-16 w-auto print:block" />
         <div>
           <h1 className="text-xl font-extrabold">ملف الإثبات: {v.title}</h1>
           <p className="text-xs">أُنشئ {d(v.createdAt)}{v.isExample ? ' · مثال افتراضي' : ''}</p>

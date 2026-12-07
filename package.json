@@ -9,7 +9,10 @@
     "start": "next start",
     "db:push": "prisma db push",
     "test": "vitest run",
-    "e2e": "next build && node tests/e2e/run.mjs"
+    "e2e": "next build && node tests/e2e/run.mjs",
+    "vercel-build": "node scripts/vercel-build.mjs",
+    "logo": "node scripts/logo-assets.mjs && node scripts/extract-brand.mjs",
+    "postinstall": "prisma generate"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",

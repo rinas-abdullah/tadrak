@@ -107,7 +107,7 @@ try {
   await step('موافقة الطرفين على v1', async () => {
     await approve(P, 1);
     await approve(C, 1);
-    await C.getByText('الإصدار المعتمد v1').waitFor();
+    await C.getByText('معتمد v1', { exact: true }).waitFor();
   });
   await step('مقدّم الخدمة يرفع صور السباكة ثم صور العزل A', async () => {
     await P.reload();
@@ -132,7 +132,7 @@ try {
     const impact = await C.getByTestId('impact-card').first().textContent();
     assert.match(impact, /إعادة تقييم انتقائية: 3 من 6 عناصر|إعادة تقييم انتقائية: \d+ من \d+ عناصر/);
     assert.match(impact, /لم يُحذف أي دليل/);
-    await C.getByText('الإصدار المعتمد v2').waitFor();
+    await C.getByText('معتمد v2', { exact: true }).waitFor();
     await C.screenshot({ path: path.join(out, '02-impact.png'), fullPage: true });
   });
   await step('صور العزل A أصبحت «مرتبط بإصدار سابق» ولم تُحذف', async () => {

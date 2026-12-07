@@ -1,16 +1,22 @@
-// تخزين الملفات: Vercel Blob في الإنتاج إن وُجد BLOB_READ_WRITE_TOKEN، وإلا مجلد ./uploads
+// تخزين الملفات: Vercel Blob إن وُجد BLOB_READ_WRITE_TOKEN، وإلا القاعدة نفسها على Vercel، وإلا مجلد ./uploads محلياً
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { prisma } from './db';
 
 const DIR = path.join(process.cwd(), 'uploads');
 const useBlob = () => !!process.env.BLOB_READ_WRITE_TOKEN;
+const useDb = () => !useBlob() && (!!process.env.VERCEL || process.env.FILE_STORAGE === 'db');
 
 export async function putFile(key: string, data: Buffer, contentType: string): Promise<string> {
   if (useBlob()) {
     const { put } = await import('@vercel/blob');
     const res = await put(key, data, { access: 'public', contentType, addRandomSuffix: true });
     return res.url; // لا يُعرض للمستخدم؛ الوصول دائماً عبر رابط موقّع مؤقت من خادمنا
+  }
+  if (useDb()) {
+    await prisma.fileBlob.upsert({ where: { key }, create: { key, data: new Uint8Array(data) }, update: {} });
+    return `db:${key}`;
   }
   const file = path.join(DIR, key);
   await fs.mkdir(path.dirname(file), { recursive: true });
@@ -19,6 +25,11 @@ export async function putFile(key: string, data: Buffer, contentType: string): P
 }
 
 export async function getFile(storageKey: string): Promise<Buffer> {
+  if (storageKey.startsWith('db:')) {
+    const row = await prisma.fileBlob.findUnique({ where: { key: storageKey.slice(3) } });
+    if (!row) throw new Error('file not found');
+    return Buffer.from(row.data);
+  }
   if (/^https?:\/\//.test(storageKey)) {
     const r = await fetch(storageKey);
     if (!r.ok) throw new Error('file fetch failed');
@@ -31,12 +42,14 @@ export async function getFile(storageKey: string): Promise<Buffer> {
 
 export async function deleteFile(storageKey: string) {
   try {
+    if (storageKey.startsWith('db:')) { await prisma.fileBlob.delete({ where: { key: storageKey.slice(3) } }); return; }
     if (/^https?:\/\//.test(storageKey)) { const { del } = await import('@vercel/blob'); await del(storageKey); return; }
     await fs.unlink(path.join(DIR, storageKey));
   } catch { /* already gone */ }
 }
 
-const secret = () => process.env.FILE_URL_SECRET || 'dev-only-secret-change-me';
+// إن لم يُضبط FILE_URL_SECRET يُشتق سر من رابط القاعدة (غير معروف علناً) حتى يعمل النشر دون إعداد إضافي
+const secret = () => process.env.FILE_URL_SECRET || createHash('sha256').update('tadrak-file-url:' + (process.env.DATABASE_URL ?? 'dev')).digest('hex');
 const sign = (id: string, exp: number) => createHmac('sha256', secret()).update(`${id}.${exp}`).digest('base64url');
 
 /** رابط موقّع صالح لمدة محدودة (افتراضياً 10 دقائق) */

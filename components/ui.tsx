@@ -2,7 +2,7 @@ import type { ClauseStatus, Label } from '@/lib/rules/types';
 import { LABEL_AR, STATUS_AR } from '@/lib/rules/types';
 
 export const LABEL_CLS: Record<Label, string> = {
-  offer: 'bg-accent/15 text-accent',
+  offer: 'bg-ok/15 text-ok',
   counter_offer: 'bg-warn/15 text-warn',
   possible_acceptance: 'bg-secondary/15 text-secondary',
   conditional_acceptance: 'bg-warn/15 text-warn',
@@ -11,7 +11,7 @@ export const LABEL_CLS: Record<Label, string> = {
   info: 'bg-neutral/15 text-neutral',
 };
 export const STATUS_CLS: Record<ClauseStatus, string> = {
-  clear: 'border-accent/50 bg-accent/10 text-accent',
+  clear: 'border-ok/50 bg-ok/10 text-ok',
   unclear: 'border-warn/50 bg-warn/10 text-warn',
   conflicting: 'border-error/50 bg-error/10 text-error',
   missing: 'border-neutral/30 bg-neutral/5 text-neutral',

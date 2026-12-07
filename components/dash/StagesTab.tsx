@@ -8,7 +8,7 @@ import { fmtDate } from '../ui';
 type Req = AgreementView['stages'][number]['requirements'][number];
 const REQ_STATUS: Record<Req['status'], [string, string]> = {
   required: ['مطلوب', 'bg-neutral/15 text-neutral'],
-  recorded: ['مسجّل', 'bg-accent/15 text-accent'],
+  recorded: ['مسجّل', 'bg-ok/15 text-ok'],
   stale: ['مرتبط بإصدار سابق', 'bg-error/15 text-error'],
 };
 

@@ -13,7 +13,7 @@ export function ImpactCard({ impact }: { impact: Impact }) {
         {impact.evidenceUpdates.map((e) => <li key={e.id} className="rounded-xl border border-error/40 bg-error/5 px-3 py-2"><span className="text-error">مرتبط بإصدار سابق:</span> {e.fileName} — {e.staleReason}</li>)}
         {impact.outOfScope.length > 0 && <li className="rounded-xl border border-neutral/30 px-3 py-2 text-neutral">خارج النطاق: {impact.outOfScope.length} عناصر لم تتأثر</li>}
       </ul>
-      <p className="text-sm font-semibold text-accent">لم يُحذف أي دليل.</p>
+      <p className="text-sm font-semibold text-ok">لم يُحذف أي دليل.</p>
       <p className="text-xs text-muted">الألوان حالات داخل النظام، لا أحكام قانونية على الأدلة.</p>
     </section>
   );

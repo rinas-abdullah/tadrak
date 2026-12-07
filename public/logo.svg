@@ -1,6 +1,0 @@
-<!-- شعار مؤقت (placeholder): استبدله بشعار تَدراك الحقيقي ثم شغّل npm run brand -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
-  <rect x="8" y="8" width="104" height="104" rx="28" fill="#0F4C5C"/>
-  <path d="M36 40h48v10H65v38H55V50H36z" fill="#C8A24A"/>
-  <circle cx="84" cy="84" r="8" fill="#C8A24A"/>
-</svg>

@@ -44,7 +44,7 @@ export function EventTab({ view, onChange }: { view: AgreementView; onChange: (a
           <div className="flex items-center justify-between"><span className="chip bg-secondary/15 text-secondary">{TYPE_AR[res.type]}</span><span className="text-xs text-muted">{res.classifiedBy === 'ai' ? 'ذكاء اصطناعي' : 'قواعد نصية'}</span></div>
           <p className="text-sm">{res.classification.note}</p>
           {res.window && (res.window.complete
-            ? <p className="rounded-2xl border border-accent/50 bg-accent/10 p-3 text-sm font-semibold text-accent" data-testid="window-ok">{res.window.title}</p>
+            ? <p className="rounded-2xl border border-ok/50 bg-ok/10 p-3 text-sm font-semibold text-ok" data-testid="window-ok">{res.window.title}</p>
             : <p className="rounded-2xl border border-warn/50 bg-warn/10 p-3 text-sm font-semibold text-warn">{res.window.title}</p>)}
           {res.milestone && <p className="text-sm">مرحلة {res.milestone.stage}: {res.milestone.missing.length ? `مطلوب قبل التغطية: ${res.milestone.missing.join('، ')}` : 'أدلتها مسجلة.'}</p>}
           {res.type === 'ChangeRequested' && <button className="btn-primary w-full" onClick={() => onChange(res.classification.amount)}>افتح نموذج التعديل</button>}

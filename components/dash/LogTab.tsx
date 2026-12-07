@@ -17,7 +17,7 @@ export function LogTab({ view }: { view: AgreementView }) {
     <div className="space-y-3">
       <div className="glass-2 flex flex-wrap items-center justify-between gap-3 p-3">
         <button className="btn-primary btn-sm" disabled={busy} onClick={async () => { setBusy(true); const r = await fetch(`/api/agreements/${view.id}/log/verify`); setRes(await r.json()); setBusy(false); }}>تحقق من السلسلة</button>
-        {res && (res.ok ? <span className="font-semibold text-accent" data-testid="chain-ok">السلسلة سليمة ✓</span> : <span className="font-semibold text-error">السلسلة مكسورة عند السطر {res.brokenAt}: {res.reason}</span>)}
+        {res && (res.ok ? <span className="font-semibold text-ok" data-testid="chain-ok">السلسلة سليمة ✓</span> : <span className="font-semibold text-error">السلسلة مكسورة عند السطر {res.brokenAt}: {res.reason}</span>)}
       </div>
       <ol className="space-y-2">
         {view.log.map((l) => (

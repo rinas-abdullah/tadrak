@@ -1,0 +1,31 @@
+/* مُولَّد آلياً بـ npm run brand من public/logo.svg (قيم fill/stroke). لا تعدّله يدوياً. */
+:root {
+  --brand-primary: #0F4C5C;
+  --brand-primary-rgb: 15 76 92;
+  --brand-secondary: #C8A24A;
+  --brand-secondary-rgb: 200 162 74;
+  --brand-accent: #1BBAE4;
+  --brand-accent-rgb: 27 186 228;
+  --bg-deep: #04161A;
+  --bg-deep-rgb: 4 22 26;
+  --bg: #07242C;
+  --bg-rgb: 7 36 44;
+  --surface: #113740;
+  --surface-rgb: 17 55 64;
+  --surface-2: #1C4954;
+  --surface-2-rgb: 28 73 84;
+  --line: #34636F;
+  --line-rgb: 52 99 111;
+  --text: #EFF4F5;
+  --text-rgb: 239 244 245;
+  --muted: #9FB6BC;
+  --muted-rgb: 159 182 188;
+  --on-accent: #061D23;
+  --on-accent-rgb: 6 29 35;
+  --state-warn: #E0A84A;
+  --state-warn-rgb: 224 168 74;
+  --state-error: #D9776E;
+  --state-error-rgb: 217 119 110;
+  --state-neutral: #909EA2;
+  --state-neutral-rgb: 144 158 162;
+}

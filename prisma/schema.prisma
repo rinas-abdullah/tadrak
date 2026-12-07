@@ -1,0 +1,206 @@
+// المزوّد sqlite محلياً. للإنتاج: node scripts/prisma-provider.mjs postgresql
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Agreement {
+  id        String      @id @default(cuid())
+  title     String
+  template  String
+  createdAt DateTime    @default(now())
+  chatText  String
+  chatHash  String
+  status    String
+  analysis  Json?
+  isExample Boolean     @default(false)
+  parties   Party[]
+  messages  Message[]
+  versions  Version[]
+  stages    Stage[]
+  evidence  Evidence[]
+  events    Event[]
+  alerts    Alert[]
+  log       AuditLog[]
+  objections Objection[]
+  challenges CaptureChallenge[]
+}
+
+model Party {
+  id          String    @id @default(cuid())
+  agreementId String
+  role        String
+  name        String
+  phone       String?
+  inviteToken String    @unique
+  joinedAt    DateTime?
+  agreement   Agreement @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+}
+
+model Message {
+  id          String    @id @default(cuid())
+  agreementId String
+  index       Int
+  sender      String
+  text        String
+  sentAt      DateTime?
+  label       String
+  reason      String
+  source      String
+  agreement   Agreement @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+}
+
+model Version {
+  id          String     @id @default(cuid())
+  agreementId String
+  number      Int
+  createdAt   DateTime   @default(now())
+  terms       Json
+  reason      String?
+  termsHash   String
+  status      String     @default("pending") // pending | approved | superseded
+  proposedBy  String?
+  impact      Json?
+  approvals   Approval[]
+  clauses     Clause[]
+  agreement   Agreement  @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+
+  @@unique([agreementId, number])
+}
+
+model Approval {
+  id         String   @id @default(cuid())
+  versionId  String
+  partyId    String
+  approvedAt DateTime @default(now())
+  termsHash  String
+  userAgent  String?
+  version    Version  @relation(fields: [versionId], references: [id], onDelete: Cascade)
+
+  @@unique([versionId, partyId])
+}
+
+model Objection {
+  id            String    @id @default(cuid())
+  agreementId   String
+  versionNumber Int
+  partyId       String
+  clauseKey     String
+  note          String
+  createdAt     DateTime  @default(now())
+  agreement     Agreement @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+}
+
+model Clause {
+  id         String  @id @default(cuid())
+  versionId  String
+  key        String
+  status     String
+  quote      String?
+  messageIdx Int?
+  version    Version @relation(fields: [versionId], references: [id], onDelete: Cascade)
+}
+
+model Stage {
+  id                 String        @id @default(cuid())
+  agreementId        String
+  key                String
+  name               String
+  order              Int
+  affectedByMaterial Boolean       @default(false)
+  covers             Json
+  startedAt          DateTime?
+  requirements       Requirement[]
+  agreement          Agreement     @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+}
+
+model Requirement {
+  id           String     @id @default(cuid())
+  stageId      String
+  key          String
+  text         String
+  dependsOn    Json       // مفاتيح البنود التي يعتمد عليها المتطلب (حافة dependsOnTerm)
+  sinceVersion Int
+  evidence     Evidence[]
+  stage        Stage      @relation(fields: [stageId], references: [id], onDelete: Cascade)
+}
+
+model Evidence {
+  id            String      @id @default(cuid())
+  agreementId   String
+  requirementId String
+  uploadedBy    String
+  fileName      String
+  mimeType      String
+  size          Int
+  storageKey    String
+  sha256        String
+  clientTakenAt DateTime?
+  serverAt      DateTime    @default(now())
+  versionNumber Int
+  stale         Boolean     @default(false)
+  staleReason   String?
+  captureCode   String?
+  agreement     Agreement   @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+  requirement   Requirement @relation(fields: [requirementId], references: [id], onDelete: Cascade)
+
+  @@unique([agreementId, sha256])
+}
+
+model Event {
+  id          String    @id @default(cuid())
+  agreementId String
+  text        String
+  from        String
+  type        String
+  details     Json?
+  createdAt   DateTime  @default(now())
+  agreement   Agreement @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+}
+
+model Alert {
+  id          String    @id @default(cuid())
+  agreementId String
+  eventId     String?
+  kind        String
+  title       String
+  details     Json
+  resolved    Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  agreement   Agreement @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+}
+
+model CaptureChallenge {
+  id          String    @id @default(cuid())
+  agreementId String
+  partyId     String
+  code        String
+  expiresAt   DateTime
+  usedAt      DateTime?
+  agreement   Agreement @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id          String    @id @default(cuid())
+  agreementId String
+  seq         Int
+  at          DateTime  @default(now())
+  actor       String
+  action      String
+  payload     Json
+  prevHash    String
+  hash        String
+  agreement   Agreement @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+
+  @@unique([agreementId, seq])
+}
+
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+}

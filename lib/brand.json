@@ -1,0 +1,19 @@
+{
+  "source": "public/logo.svg (قيم fill/stroke)",
+  "palette": {
+    "brand-primary": "#0F4C5C",
+    "brand-secondary": "#C8A24A",
+    "brand-accent": "#1BBAE4",
+    "bg-deep": "#04161A",
+    "bg": "#07242C",
+    "surface": "#113740",
+    "surface-2": "#1C4954",
+    "line": "#34636F",
+    "text": "#EFF4F5",
+    "muted": "#9FB6BC",
+    "on-accent": "#061D23",
+    "state-warn": "#E0A84A",
+    "state-error": "#D9776E",
+    "state-neutral": "#909EA2"
+  }
+}
